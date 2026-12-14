@@ -1,5 +1,7 @@
 <?php
 
+use VladimirYuldashev\LaravelQueueRabbitMQ\Queue\Jobs\RabbitMQJob;
+
 return [
 
     /*
@@ -50,7 +52,7 @@ return [
             ],
             'options' => [
                 'queue' => [
-                    'job' => VladimirYuldashev\LaravelQueueRabbitMQ\Queue\Jobs\RabbitMQJob::class,
+                    'job' => RabbitMQJob::class,
                 ],
             ],
             'worker' => env('RABBITMQ_WORKER', 'default'),

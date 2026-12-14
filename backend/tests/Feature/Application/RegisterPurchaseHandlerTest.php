@@ -7,6 +7,7 @@ use App\Infrastructure\Persistence\Eloquent\Customer;
 use App\Infrastructure\Persistence\Eloquent\Product;
 use App\Infrastructure\Persistence\Eloquent\Purchase;
 use App\Infrastructure\Persistence\Eloquent\PurchaseItem;
+use Illuminate\Database\QueryException;
 
 function handler(): RegisterPurchaseHandler
 {
@@ -77,7 +78,7 @@ it('does not persist anything when item insert fails', function () {
     // quantity exceeds the integer column range, so the item insert fails after the purchase insert
     expect(fn () => handler()->handle(purchaseData(['products' => [
         ['name' => 'Parafuso', 'quantity' => 3_000_000_000, 'unit_price' => '0.01'],
-    ]])))->toThrow(Illuminate\Database\QueryException::class);
+    ]])))->toThrow(QueryException::class);
 
     expect(Purchase::count())->toBe(0)
         ->and(Customer::count())->toBe(0)

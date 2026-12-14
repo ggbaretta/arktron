@@ -51,14 +51,14 @@ final readonly class PurchaseData
                 email: mb_strtolower(trim($data['customer']['email'])),
                 cpf: Cpf::fromString($data['customer']['cpf']),
             ),
-            items: array_values(array_map(
+            items: array_map(
                 fn (array $item) => new PurchaseItemData(
                     name: trim($item['name']),
                     quantity: (int) $item['quantity'],
                     unitPrice: Money::fromDecimal($item['unit_price']),
                 ),
                 $data['products'],
-            )),
+            ),
             source: $source,
         );
     }

@@ -12,8 +12,7 @@ export function useSearchParamsState<K extends string>(keys: readonly K[]) {
       if (v) out[key] = v
     }
     return out
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [searchParams, keys.join(',')])
+  }, [searchParams, keys])
 
   const update = useCallback(
     (patch: Partial<Record<K, string | undefined>>) => {

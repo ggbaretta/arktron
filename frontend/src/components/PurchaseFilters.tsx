@@ -1,18 +1,5 @@
 import { useState, type FormEvent } from 'react'
-
-export const FILTER_KEYS = [
-  'reference',
-  'customer_name',
-  'customer_email',
-  'customer_cpf',
-  'date_from',
-  'date_to',
-  'amount_min',
-  'amount_max',
-] as const
-
-export type FilterKey = (typeof FILTER_KEYS)[number]
-export type FilterValues = Partial<Record<FilterKey, string>>
+import { FILTER_KEYS, normalizeAmount, type FilterKey, type FilterValues } from '../lib/purchaseFilters'
 
 const FIELDS: { key: FilterKey; label: string; type?: string; placeholder?: string; inputMode?: 'decimal' | 'numeric' }[] = [
   { key: 'reference', label: 'Código de referência', placeholder: 'PED-1001' },
@@ -30,12 +17,6 @@ const ERROR_MESSAGES: Partial<Record<FilterKey, string>> = {
   date_to: 'A data final deve ser igual ou posterior à inicial.',
   amount_min: 'Informe um valor como 100 ou 100,50.',
   amount_max: 'Valor máximo inválido ou menor que o mínimo.',
-}
-
-/** Accepts Brazilian ("1.250,50") or plain ("1250.50") notation and sends the API format. */
-export function normalizeAmount(value: string): string {
-  const v = value.trim()
-  return v.includes(',') ? v.replace(/\./g, '').replace(',', '.') : v
 }
 
 export function PurchaseFilters({

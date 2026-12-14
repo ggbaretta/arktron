@@ -28,6 +28,9 @@ final class SummaryReport
             ->selectRaw('COALESCE(SUM(i.quantity), 0) AS units')
             ->first();
 
+        // Aggregates without GROUP BY always return exactly one row.
+        assert($purchases instanceof \stdClass && $items instanceof \stdClass);
+
         $units = (int) $items->units;
         $productsTotal = (int) $items->total;
 

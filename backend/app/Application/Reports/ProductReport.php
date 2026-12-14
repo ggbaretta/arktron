@@ -5,14 +5,15 @@ declare(strict_types=1);
 namespace App\Application\Reports;
 
 use App\Domain\Shared\Money;
-use Illuminate\Contracts\Pagination\LengthAwarePaginator;
+use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\DB;
+use stdClass;
 
 final class ProductReport
 {
     public const SORTS = ['total', '-total', 'units', '-units'];
 
-    /** @return LengthAwarePaginator<int, array<string, mixed>> */
+    /** @return LengthAwarePaginator<array-key, array<string, mixed>> */
     public function handle(DateRange $range, string $sort = '-total', int $perPage = 10): LengthAwarePaginator
     {
         $direction = str_starts_with($sort, '-') ? 'desc' : 'asc';
@@ -31,12 +32,18 @@ final class ProductReport
             ->orderBy('pr.name')
             ->paginate($perPage);
 
-        return $paginator->through(fn (object $row) => [
+        return $paginator->through(self::toRow(...));
+    }
+
+    /** @return array<string, mixed> */
+    private static function toRow(stdClass $row): array
+    {
+        return [
             'product' => $row->name,
             'units' => (int) $row->units,
             'purchases_count' => (int) $row->purchases_count,
             'total' => Money::fromCents((int) $row->total)->toDecimal(),
             'average_per_purchase' => Money::fromCents((int) round((int) $row->total / (int) $row->purchases_count))->toDecimal(),
-        ]);
+        ];
     }
 }

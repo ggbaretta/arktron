@@ -55,7 +55,7 @@ final class WooCommerceOrderMapper
      * WooCommerce has no native CPF field. Supports our mu-plugin (meta "billing_cpf") and
      * the "Brazilian Market on WooCommerce" plugin (billing.cpf).
      *
-     * @param array<string, mixed> $order
+     * @param  array<string, mixed>  $order
      */
     private function cpf(array $order): string
     {
@@ -75,7 +75,7 @@ final class WooCommerceOrderMapper
     /**
      * Unit price is taken before discounts (subtotal / quantity); the order-level discount_total carries the discount.
      *
-     * @param array<int, mixed> $lineItems
+     * @param  array<int, mixed>  $lineItems
      * @return list<PurchaseItemData>
      */
     private function items(array $lineItems): array

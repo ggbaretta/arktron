@@ -34,7 +34,7 @@ final class StorePurchaseRequest extends FormRequest
         ];
     }
 
-    /** Business rule checked after field validation: discount cannot exceed the products total. */
+    /** @return list<Closure(Validator): void> */
     public function after(): array
     {
         return [

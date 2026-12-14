@@ -12,9 +12,9 @@ use App\Http\Requests\SearchPurchasesRequest;
 use App\Http\Requests\StorePurchaseRequest;
 use App\Http\Resources\PurchaseResource;
 use App\Infrastructure\Persistence\Eloquent\Purchase;
-use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use App\Infrastructure\Queue\ProcessPurchaseJob;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Symfony\Component\HttpFoundation\Response;
 
 final class PurchaseController
