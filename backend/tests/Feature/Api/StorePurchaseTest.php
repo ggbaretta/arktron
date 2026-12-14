@@ -49,6 +49,10 @@ it('accepts purchase without discount and notes', function () {
     expect(Purchase::sole()->discount_cents)->toBe(0);
 });
 
+it('accepts iso-8601 with zulu offset', function () {
+    postPurchase(purchasePayload(['purchased_at' => '2026-12-10T17:30:00Z']))->assertAccepted();
+});
+
 it('validates payload', function (array $override, string $field) {
     postPurchase(purchasePayload($override))
         ->assertUnprocessable()
@@ -67,5 +71,8 @@ it('validates payload', function (array $override, string $field) {
     'negative amount' => [['amount' => '-1'], 'amount'],
     'three decimals' => [['amount' => '1.234'], 'amount'],
     'discount above items' => [['discount' => '300.00'], 'discount'],
+    'line total overflows' => [['discount' => '0', 'products' => [['name' => 'X', 'quantity' => 1000000, 'unit_price' => '999999999999.99']]], 'products'],
+    'date without offset' => [['purchased_at' => '2026-12-10 14:30'], 'purchased_at'],
+    'relative date' => [['purchased_at' => 'tomorrow'], 'purchased_at'],
     'invalid date' => [['purchased_at' => 'ontem'], 'purchased_at'],
 ]);

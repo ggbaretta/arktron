@@ -21,8 +21,8 @@ final class SearchPurchasesRequest extends FormRequest
             'reference' => ['nullable', 'string', 'max:64'],
             'customer_name' => ['nullable', 'string', 'max:255'],
             'customer_email' => ['nullable', 'string', 'max:255'],
-            'customer_cpf' => ['nullable', 'string', function (string $attribute, mixed $value, Closure $fail): void {
-                if (! Cpf::isValid(preg_replace('/\D/', '', (string) $value) ?? '')) {
+            'customer_cpf' => ['bail', 'nullable', 'string', function (string $attribute, mixed $value, Closure $fail): void {
+                if (! is_string($value) || ! Cpf::isValid(preg_replace('/\D/', '', $value) ?? '')) {
                     $fail('The :attribute is not a valid CPF.');
                 }
             }],

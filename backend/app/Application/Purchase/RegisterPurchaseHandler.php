@@ -62,7 +62,13 @@ final readonly class RegisterPurchaseHandler
             }
         }
 
-        if ($data->discount->greaterThan($data->itemsTotal())) {
+        try {
+            $itemsTotal = $data->itemsTotal();
+        } catch (\InvalidArgumentException $e) {
+            throw new InvalidPurchase('Products total is too large.', previous: $e);
+        }
+
+        if ($data->discount->greaterThan($itemsTotal)) {
             throw new InvalidPurchase('Discount cannot exceed the products total.');
         }
     }

@@ -31,19 +31,23 @@ final class WooCommerceOrderMapper
 
         try {
             $billing = (array) ($order['billing'] ?? []);
+            $items = $this->items((array) ($order['line_items'] ?? []));
+            $itemsTotal = array_reduce($items, fn (Money $sum, PurchaseItemData $i) => $sum->add($i->total()), Money::zero());
+            $discount = Money::fromDecimal((string) ($order['discount_total'] ?? '0'));
 
             return new PurchaseData(
                 reference: 'WC-'.$this->required($order, 'number'),
                 purchasedAt: CarbonImmutable::parse($this->required($order, 'date_created_gmt'), 'UTC'),
                 amount: Money::fromDecimal($this->required($order, 'total')),
-                discount: Money::fromDecimal((string) ($order['discount_total'] ?? '0')),
+                // Unit prices are rounded to cents, so a 100% coupon can exceed the item sum by a cent.
+                discount: $discount->greaterThan($itemsTotal) ? $itemsTotal : $discount,
                 notes: ($note = trim((string) ($order['customer_note'] ?? ''))) === '' ? null : $note,
                 customer: new CustomerData(
                     name: trim(($billing['first_name'] ?? '').' '.($billing['last_name'] ?? '')),
                     email: mb_strtolower(trim($this->required($billing, 'email'))),
                     cpf: Cpf::fromString($this->cpf($order)),
                 ),
-                items: $this->items((array) ($order['line_items'] ?? [])),
+                items: $items,
                 source: PurchaseSource::WooCommerce,
             );
         } catch (InvalidArgumentException $e) {

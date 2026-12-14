@@ -54,12 +54,23 @@ final readonly class Money
 
     public function add(self $other): self
     {
+        if ($other->cents > PHP_INT_MAX - $this->cents) {
+            throw new InvalidArgumentException('Monetary amount is too large.');
+        }
+
         return new self($this->cents + $other->cents);
     }
 
     public function multiply(int $factor): self
     {
-        return self::fromCents($this->cents * $factor);
+        if ($factor < 0) {
+            throw new InvalidArgumentException('Factor cannot be negative.');
+        }
+        if ($factor > 0 && $this->cents > intdiv(PHP_INT_MAX, $factor)) {
+            throw new InvalidArgumentException('Monetary amount is too large.');
+        }
+
+        return new self($this->cents * $factor);
     }
 
     public function greaterThan(self $other): bool

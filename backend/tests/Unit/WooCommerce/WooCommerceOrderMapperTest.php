@@ -52,6 +52,19 @@ it('rejects orders without a valid cpf', function (array $meta) {
     'invalid' => [[['id' => 1, 'key' => 'billing_cpf', 'value' => '123']]],
 ]);
 
+it('keeps fully discounted orders whose subtotal does not split evenly', function () {
+    $order = wooOrder(['total' => '0.00', 'discount_total' => '10.00', 'line_items' => [
+        ['name' => 'Caneta', 'quantity' => 3, 'subtotal' => '10.00', 'total' => '0.00', 'price' => 0],
+    ]]);
+
+    $data = (new WooCommerceOrderMapper)->map($order);
+
+    // 10.00 / 3 cannot be split in cents: items sum 9.99 and the discount is capped to it
+    expect($data->itemsTotal()->toDecimal())->toBe('9.99')
+        ->and($data->discount->toDecimal())->toBe('9.99')
+        ->and($data->amount->toDecimal())->toBe('0.00');
+});
+
 it('uses the order number in the reference', function () {
     expect((new WooCommerceOrderMapper)->map(wooOrder(['number' => 'A-77']))->reference)->toBe('WC-A-77');
 });

@@ -81,6 +81,8 @@ it('rejects invalid filters', function (string $qs) {
     'per_page=1000',
     'sort=password',
     'customer_cpf=123',
+    'customer_cpf[]=1',
+    'reference[]=1',
     'date_from=ontem',
 ]);
 

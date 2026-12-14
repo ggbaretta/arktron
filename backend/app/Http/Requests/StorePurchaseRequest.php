@@ -9,17 +9,21 @@ use App\Domain\Shared\Money;
 use Closure;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Validator;
+use InvalidArgumentException;
 
 final class StorePurchaseRequest extends FormRequest
 {
     public const MONEY = 'regex:/^\d{1,12}(\.\d{1,2})?$/';
+
+    /** ISO-8601 with an explicit offset, so the instant is never ambiguous. */
+    private const ISO_8601 = '/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2}(\.\d{1,6})?)?(Z|[+-]\d{2}:?\d{2})$/';
 
     /** @return array<string, mixed> */
     public function rules(): array
     {
         return [
             'reference' => ['required', 'string', 'max:64'],
-            'purchased_at' => ['required', 'date'],
+            'purchased_at' => ['required', 'string', 'regex:'.self::ISO_8601, 'date'],
             'amount' => ['required', self::MONEY],
             'discount' => ['nullable', self::MONEY],
             'notes' => ['nullable', 'string', 'max:2000'],
@@ -39,16 +43,22 @@ final class StorePurchaseRequest extends FormRequest
     {
         return [
             function (Validator $validator): void {
-                if ($validator->errors()->isNotEmpty() || $this->input('discount') === null) {
+                if ($validator->errors()->isNotEmpty()) {
                     return;
                 }
 
-                $itemsTotal = 0;
-                foreach ((array) $this->input('products') as $item) {
-                    $itemsTotal += Money::fromDecimal($item['unit_price'])->cents() * (int) $item['quantity'];
+                try {
+                    $itemsTotal = Money::zero();
+                    foreach ((array) $this->input('products') as $item) {
+                        $itemsTotal = $itemsTotal->add(Money::fromDecimal($item['unit_price'])->multiply((int) $item['quantity']));
+                    }
+                } catch (InvalidArgumentException) {
+                    $validator->errors()->add('products', 'The products total is too large.');
+
+                    return;
                 }
 
-                if (Money::fromDecimal($this->input('discount'))->cents() > $itemsTotal) {
+                if ($this->input('discount') !== null && Money::fromDecimal($this->input('discount'))->greaterThan($itemsTotal)) {
                     $validator->errors()->add('discount', 'The discount cannot exceed the products total.');
                 }
             },

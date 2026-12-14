@@ -25,6 +25,11 @@ it('rejects invalid amounts', function (mixed $value) {
     expect(fn () => Money::fromDecimal($value))->toThrow(InvalidArgumentException::class);
 })->with(['-1', '1.999', 'abc', '', '1,50', -5]);
 
+it('rejects results that overflow', function () {
+    expect(fn () => Money::fromCents(PHP_INT_MAX)->multiply(2))->toThrow(InvalidArgumentException::class)
+        ->and(fn () => Money::fromCents(PHP_INT_MAX)->add(Money::fromCents(1)))->toThrow(InvalidArgumentException::class);
+});
+
 it('rejects negative cents', function () {
     expect(fn () => Money::fromCents(-1))->toThrow(InvalidArgumentException::class);
 });
