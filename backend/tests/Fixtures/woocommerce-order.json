@@ -1,0 +1,49 @@
+{
+  "id": 123,
+  "parent_id": 0,
+  "status": "processing",
+  "currency": "BRL",
+  "version": "9.5.0",
+  "prices_include_tax": false,
+  "date_created": "2026-12-10T14:30:00",
+  "date_created_gmt": "2026-12-10T17:30:00",
+  "date_modified_gmt": "2026-12-10T17:31:00",
+  "discount_total": "20.00",
+  "discount_tax": "0.00",
+  "shipping_total": "0.00",
+  "total": "250.00",
+  "total_tax": "0.00",
+  "customer_id": 0,
+  "order_key": "wc_order_abc123",
+  "billing": {
+    "first_name": "Maria",
+    "last_name": "Silva",
+    "company": "",
+    "address_1": "Rua A, 10",
+    "city": "São Paulo",
+    "state": "SP",
+    "postcode": "01000-000",
+    "country": "BR",
+    "email": "maria@example.com",
+    "phone": "11999999999"
+  },
+  "payment_method": "cod",
+  "customer_note": "Produto enviado para o cliente por SEDEX",
+  "number": "123",
+  "meta_data": [
+    {"id": 1, "key": "billing_cpf", "value": "529.982.247-25"}
+  ],
+  "line_items": [
+    {
+      "id": 1,
+      "name": "Camiseta",
+      "product_id": 10,
+      "variation_id": 0,
+      "quantity": 2,
+      "subtotal": "270.00",
+      "total": "250.00",
+      "sku": "CAM-01",
+      "price": 125
+    }
+  ]
+}
