@@ -11,6 +11,7 @@ down: ## Stop all services
 	$(DC) down
 
 setup: ## Install backend dependencies, generate the app key and run migrations
+	@test -f backend/.env || printf '# Configuration comes from the root .env (injected by docker compose).\n' > backend/.env
 	$(EXEC) composer install --no-interaction
 	@grep -q '^APP_KEY=base64' .env || ./infra/scripts/generate-app-key.sh
 	$(EXEC) php artisan migrate --force
