@@ -35,4 +35,12 @@ return [
         ],
     ],
 
+    'ingestion' => [
+        'api_key' => env('INGESTION_API_KEY'),
+    ],
+
+    'woocommerce' => [
+        'webhook_secret' => env('WOOCOMMERCE_WEBHOOK_SECRET'),
+    ],
+
 ];
