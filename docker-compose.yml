@@ -39,6 +39,13 @@ services:
     depends_on:
       - app
 
+  frontend:
+    build: ./frontend
+    ports:
+      - "${FRONTEND_PORT:-3000}:80"
+    depends_on:
+      - nginx
+
   postgres:
     image: postgres:17-alpine
     environment:
