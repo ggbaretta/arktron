@@ -24,18 +24,20 @@ final class WooCommerceWebhookController
     public function __invoke(Request $request, WooCommerceOrderMapper $mapper): JsonResponse
     {
         $body = $request->getContent();
+        $topic = $request->header('X-WC-Webhook-Topic');
+
+        // WooCommerce sends an unsigned, form-encoded "webhook_id=N" ping when the webhook is saved.
+        // It carries no data, so answering it without a signature is safe.
+        if ($topic === null && preg_match('/^webhook_id=\d+$/', $body) === 1) {
+            return response()->json(['status' => 'pong']);
+        }
 
         if (! WebhookSignature::isValid($body, $request->header('X-WC-Webhook-Signature'), (string) config('services.woocommerce.webhook_secret'))) {
             return response()->json(['message' => 'Invalid signature.'], Response::HTTP_UNAUTHORIZED);
         }
 
-        $topic = $request->header('X-WC-Webhook-Topic');
-        if ($topic === null) {
-            // WooCommerce sends a form-encoded "webhook_id=N" ping when the webhook is saved.
-            return response()->json(['status' => 'pong']);
-        }
-
         if (! in_array($topic, self::ORDER_TOPICS, true)) {
+            // Signed deliveries of other topics (or without topic) carry nothing we use.
             return response()->json(['status' => 'ignored']);
         }
 

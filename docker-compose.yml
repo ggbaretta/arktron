@@ -64,5 +64,59 @@ services:
       interval: 10s
       retries: 10
 
+  # --- WooCommerce demo store (e-commerce platform that sends orders to the service) ---
+  wp-db:
+    image: mariadb:11
+    environment:
+      MARIADB_DATABASE: wordpress
+      MARIADB_USER: wordpress
+      MARIADB_PASSWORD: wordpress
+      MARIADB_RANDOM_ROOT_PASSWORD: "1"
+    volumes:
+      - wpdb:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 5s
+      retries: 20
+
+  wordpress:
+    image: wordpress:php8.3-apache
+    ports:
+      - "${WORDPRESS_PORT:-8081}:80"
+    environment: &wp-env
+      WORDPRESS_DB_HOST: wp-db
+      WORDPRESS_DB_USER: wordpress
+      WORDPRESS_DB_PASSWORD: wordpress
+      WORDPRESS_DB_NAME: wordpress
+      ARKTRON_WEBHOOK_HOSTS: nginx
+    volumes: &wp-volumes
+      - wordpress:/var/www/html
+      - ./infra/woocommerce/mu-plugins:/var/www/html/wp-content/mu-plugins:ro
+    depends_on:
+      wp-db:
+        condition: service_healthy
+
+  wp-cli:
+    image: wordpress:cli-php8.3
+    profiles: ["tools"]
+    user: "33:33"
+    environment:
+      <<: *wp-env
+      WORDPRESS_URL: http://localhost:${WORDPRESS_PORT:-8081}
+      WOOCOMMERCE_WEBHOOK_SECRET: ${WOOCOMMERCE_WEBHOOK_SECRET}
+      WP_ADMIN_USER: ${WP_ADMIN_USER:-admin}
+      WP_ADMIN_PASSWORD: ${WP_ADMIN_PASSWORD:-admin}
+      HOME: /tmp
+    volumes:
+      - wordpress:/var/www/html
+      - ./infra/woocommerce/mu-plugins:/var/www/html/wp-content/mu-plugins:ro
+      - ./infra/woocommerce/setup.sh:/usr/local/bin/arktron-setup:ro
+    depends_on:
+      - wordpress
+    entrypoint: ["sh"]
+    command: ["/usr/local/bin/arktron-setup"]
+
 volumes:
   pgdata:
+  wpdb:
+  wordpress:

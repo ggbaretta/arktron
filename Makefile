@@ -1,7 +1,7 @@
 DC = docker compose
 EXEC = $(DC) exec -T app
 
-.PHONY: up down setup test lint seed shell logs
+.PHONY: up down setup test lint seed shell logs woo-setup
 
 up: ## Build and start all services
 	@test -f .env || cp .env.example .env
@@ -30,3 +30,6 @@ shell:
 
 logs:
 	$(DC) logs -f app worker
+
+woo-setup: ## Provision the WooCommerce demo store (products, CPF field, webhooks, demo orders)
+	$(DC) run --rm wp-cli

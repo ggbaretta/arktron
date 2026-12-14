@@ -32,6 +32,14 @@ it('answers ping', function () {
     deliverWebhook('webhook_id=1', topic: null)->assertOk()->assertExactJson(['status' => 'pong']);
 });
 
+it('answers unsigned ping sent when the webhook is saved', function () {
+    deliverWebhook('webhook_id=7', topic: null, secret: null)->assertOk()->assertExactJson(['status' => 'pong']);
+});
+
+it('does not treat unsigned order payloads as ping', function () {
+    deliverWebhook(orderBody(), topic: null, secret: null)->assertUnauthorized();
+});
+
 it('queues paid order', function () {
     deliverWebhook(orderBody())->assertAccepted()->assertExactJson(['status' => 'queued', 'reference' => 'WC-123']);
 
