@@ -68,6 +68,12 @@ return [
     'timezone' => 'UTC',
 
     /*
+    | Timezone used to interpret date-only filters (e.g. date_to=2026-12-10 means the whole day in São Paulo).
+    | Timestamps are always stored in UTC.
+    */
+    'business_timezone' => env('BUSINESS_TIMEZONE', 'America/Sao_Paulo'),
+
+    /*
     |--------------------------------------------------------------------------
     | Application Locale Configuration
     |--------------------------------------------------------------------------
