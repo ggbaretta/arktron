@@ -19,7 +19,6 @@ if ! wp core is-installed 2>/dev/null; then
   echo "==> Installing WordPress"
   wp core install --url="$URL" --title="Loja Demo Arktron" --admin_user="$ADMIN_USER" \
     --admin_password="$ADMIN_PASSWORD" --admin_email=admin@example.com --skip-email
-  wp option update WPLANG pt_BR >/dev/null || true
   wp rewrite structure '/%postname%/' --hard >/dev/null
 fi
 
@@ -27,6 +26,33 @@ if ! wp plugin is-active woocommerce 2>/dev/null; then
   echo "==> Installing WooCommerce"
   wp plugin install woocommerce --activate
 fi
+
+echo "==> Translating to pt_BR"
+# Cosmetic only: a failed download (e.g. wordpress.org unavailable) must not stop the setup.
+if wp language core install pt_BR >/dev/null; then
+  wp site switch-language pt_BR >/dev/null || true
+fi
+wp language plugin install woocommerce pt_BR >/dev/null || true
+wp language theme install --all pt_BR >/dev/null || true
+
+# WooCommerce creates its pages in English. Only default titles are replaced; slugs stay the same.
+# page_template: WooCommerce sets one on the shop page that the theme may not know, and WordPress then rejects the update.
+rename_page() {
+  id="$(wp option get "woocommerce_$1_page_id" 2>/dev/null || true)"
+  if [ -n "$id" ] && [ "$(wp post get "$id" --field=post_title 2>/dev/null)" = "$2" ]; then
+    wp post update "$id" --post_title="$3" --page_template=default >/dev/null
+  fi
+}
+rename_page shop "Shop" "Loja"
+rename_page cart "Cart" "Carrinho"
+rename_page checkout "Checkout" "Finalizar compra"
+rename_page myaccount "My account" "Minha conta"
+
+# Hide the English sample content of a fresh WordPress install.
+for slug in sample-page hello-world; do
+  id="$(wp post list --post_type=page,post --post_status=publish --name="$slug" --field=ID)"
+  [ -z "$id" ] || wp post update "$id" --post_status=draft >/dev/null
+done
 
 echo "==> Configuring the store"
 wp option update woocommerce_currency BRL >/dev/null
@@ -39,6 +65,10 @@ wp option update woocommerce_cod_settings '{"enabled":"yes","title":"Pagamento n
 # Classic shortcode checkout, so the CPF field from the mu-plugin is shown.
 wp post update "$(wp option get woocommerce_checkout_page_id)" --post_content='[woocommerce_checkout]' >/dev/null
 wp post update "$(wp option get woocommerce_cart_page_id)" --post_content='[woocommerce_cart]' >/dev/null
+
+# Open the store on the product list instead of an empty blog.
+wp option update show_on_front page >/dev/null
+wp option update page_on_front "$(wp option get woocommerce_shop_page_id)" >/dev/null
 
 echo "==> Products"
 if [ "$(wc product list --format=count)" = "0" ]; then
