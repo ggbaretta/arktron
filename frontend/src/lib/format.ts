@@ -1,12 +1,6 @@
 const TIMEZONE = 'America/Sao_Paulo'
 
 const brl = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' })
-const compactBrl = new Intl.NumberFormat('pt-BR', {
-  style: 'currency',
-  currency: 'BRL',
-  notation: 'compact',
-  maximumFractionDigits: 1,
-})
 const integer = new Intl.NumberFormat('pt-BR')
 const dateTime = new Intl.DateTimeFormat('pt-BR', {
   timeZone: TIMEZONE,
@@ -20,10 +14,6 @@ const dateTime = new Intl.DateTimeFormat('pt-BR', {
 /** The API sends money as decimal strings ("1234.50"). */
 export function formatBRL(decimal: string | number): string {
   return brl.format(Number(decimal))
-}
-
-export function formatCompactBRL(value: number): string {
-  return compactBrl.format(value)
 }
 
 export function formatInteger(value: number): string {

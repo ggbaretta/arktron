@@ -1,5 +1,55 @@
 @import "tailwindcss";
 
-body {
-  font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+@font-face {
+  font-family: "Figtree";
+  src: url("./assets/fonts/figtree-latin-wght-normal.woff2") format("woff2");
+  font-weight: 300 900;
+  font-display: swap;
+}
+
+/* Same identity as the demo store (infra/woocommerce/theme). */
+@theme {
+  --font-sans: "Figtree", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --color-canvas: #f2f5f6;
+  --color-line: #dde4e7;
+  --color-ink: #14252b;
+  --color-muted: #586a71;
+  --color-brand: #17708a;
+  --color-brand-hover: #115a70;
+  --color-brand-soft: #e6f0f3;
+  --color-sidebar: #0e3a47;
+  --color-amber: #e3a024;
+  --color-amber-soft: #fbf0d6;
+  --animate-fade: fade 0.18s ease-out;
+  --animate-slide: slide 0.24s cubic-bezier(0.2, 0.8, 0.2, 1);
+
+  @keyframes fade {
+    from { opacity: 0; }
+  }
+  @keyframes slide {
+    from { transform: translateX(32px); opacity: 0; }
+  }
+}
+
+@layer base {
+  body {
+    background: var(--color-canvas);
+    color: var(--color-ink);
+  }
+
+  button:not(:disabled) {
+    cursor: pointer;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-amber);
+    outline-offset: 2px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation: none !important;
+    transition: none !important;
+  }
 }

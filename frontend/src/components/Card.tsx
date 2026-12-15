@@ -1,15 +1,29 @@
 import type { ReactNode } from 'react'
 
-export function Card({ title, actions, children }: { title?: string; actions?: ReactNode; children: ReactNode }) {
+/** The content sets its own padding, so tables can reach the edges. `stale` dims it while new data loads. */
+export function Card({
+  title,
+  subtitle,
+  badge,
+  stale = false,
+  children,
+}: {
+  title: string
+  subtitle: string
+  badge?: string
+  stale?: boolean
+  children: ReactNode
+}) {
   return (
-    <section className="rounded-xl border border-slate-200 bg-white shadow-sm">
-      {(title || actions) && (
-        <div className="flex items-center justify-between gap-4 border-b border-slate-100 px-5 py-3">
-          {title && <h2 className="text-sm font-semibold text-slate-900">{title}</h2>}
-          {actions}
+    <section className="min-w-0 overflow-hidden rounded-xl border border-line bg-white shadow-xs">
+      <div className="flex items-center justify-between gap-4 border-b border-line px-5 py-4">
+        <div>
+          <h2 className="font-semibold tracking-tight">{title}</h2>
+          <p className="mt-0.5 text-sm text-muted">{subtitle}</p>
         </div>
-      )}
-      <div className="p-5">{children}</div>
+        {badge && <span className="shrink-0 rounded-full bg-canvas px-2.5 py-1 text-xs text-muted">{badge}</span>}
+      </div>
+      <div className={`transition-opacity ${stale ? 'opacity-50' : ''}`}>{children}</div>
     </section>
   )
 }

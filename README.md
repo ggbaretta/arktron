@@ -9,7 +9,7 @@ e um **dashboard React** consome esses dados.
 | Serviço | PHP 8.4, **Laravel 13**, REST |
 | Banco | **PostgreSQL 17** |
 | Mensageria | **RabbitMQ 4** (fila de processamento de compras) |
-| Frontend | **React 19** + TypeScript, Vite, TanStack Query, Recharts, Tailwind |
+| Frontend | **React 19** + TypeScript, Vite, TanStack Query, Tailwind |
 | E-commerce | **WooCommerce** (WordPress + MariaDB), provisionado automaticamente |
 | Qualidade | Pest (105 testes), Larastan nível 8, Pint, Vitest, Oxlint, GitHub Actions |
 

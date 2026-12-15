@@ -1,5 +1,7 @@
+import { RotateCcw, Search } from 'lucide-react'
 import { useState, type FormEvent } from 'react'
 import { FILTER_KEYS, normalizeAmount, type FilterKey, type FilterValues } from '../lib/purchaseFilters'
+import { inputClass, primaryButton, secondaryButton } from '../lib/styles'
 
 const FIELDS: { key: FilterKey; label: string; type?: string; placeholder?: string; inputMode?: 'decimal' | 'numeric' }[] = [
   { key: 'reference', label: 'Código de referência', placeholder: 'PED-1001' },
@@ -47,13 +49,13 @@ export function PurchaseFilters({
   }
 
   return (
-    <form onSubmit={submit} className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4" noValidate>
+    <form onSubmit={submit} className="grid gap-4 p-5 sm:grid-cols-2 xl:grid-cols-4" noValidate>
       {FIELDS.map((f) => {
         const error = errors[f.key]?.length ? (ERROR_MESSAGES[f.key] ?? 'Valor inválido.') : null
         const id = `filter-${f.key}`
         return (
-          <div key={f.key} className="flex flex-col gap-1">
-            <label htmlFor={id} className="text-xs font-medium text-slate-600">
+          <div key={f.key} className="flex min-w-0 flex-col gap-1.5">
+            <label htmlFor={id} className="text-sm font-medium text-muted">
               {f.label}
             </label>
             <input
@@ -65,23 +67,23 @@ export function PurchaseFilters({
               aria-invalid={error ? true : undefined}
               aria-describedby={error ? `${id}-error` : undefined}
               onChange={(e) => setValues((v) => ({ ...v, [f.key]: e.target.value }))}
-              className={`rounded-md border bg-white px-3 py-2 text-sm focus:outline-none ${
-                error ? 'border-red-400 focus:border-red-500' : 'border-slate-300 focus:border-slate-500'
-              }`}
+              className={`${inputClass} ${error ? 'border-red-500' : 'border-line'}`}
             />
             {error && (
-              <span id={`${id}-error`} className="text-xs text-red-600">
+              <span id={`${id}-error`} className="text-sm text-red-700">
                 {error}
               </span>
             )}
           </div>
         )
       })}
-      <div className="flex gap-2 sm:col-span-2 lg:col-span-4">
-        <button type="submit" className="rounded-md bg-slate-900 px-4 py-2 text-sm font-medium text-white hover:bg-slate-700">
+      <div className="mt-1 flex gap-2 border-t border-line pt-5 sm:col-span-2 xl:col-span-4">
+        <button type="submit" className={primaryButton}>
+          <Search aria-hidden className="size-4" />
           Buscar
         </button>
-        <button type="button" onClick={clear} className="rounded-md border border-slate-300 px-4 py-2 text-sm text-slate-700 hover:bg-slate-100">
+        <button type="button" onClick={clear} className={secondaryButton}>
+          <RotateCcw aria-hidden className="size-4" />
           Limpar
         </button>
       </div>
