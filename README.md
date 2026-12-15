@@ -203,7 +203,7 @@ backend/                 Serviço Laravel (API, worker, testes)
 frontend/                Dashboard React (Vite + TS)
 infra/nginx/             Proxy para o php-fpm
 infra/postgres/          Criação do banco de testes
-infra/woocommerce/       mu-plugin (CPF + webhooks) e script de setup da loja
+infra/woocommerce/       mu-plugins (CPF, webhooks e visual), imagens e script de setup da loja
 docs/openapi.yaml        Especificação da API
 docs/superpowers/        Design e plano de implementação
 docker-compose.yml       Todos os serviços

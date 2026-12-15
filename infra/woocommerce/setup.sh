@@ -25,6 +25,13 @@ fi
 if ! wp plugin is-active woocommerce 2>/dev/null; then
   echo "==> Installing WooCommerce"
   wp plugin install woocommerce --activate
+  # The setup wizard redirect would end the next admin command silently, with exit code 0.
+  wp transient delete _wc_activation_redirect >/dev/null 2>&1 || true
+fi
+
+if ! wp theme is-active storefront 2>/dev/null; then
+  echo "==> Installing the Storefront theme"
+  wp theme install storefront --activate
 fi
 
 echo "==> Translating to pt_BR"
@@ -62,6 +69,7 @@ wp option update woocommerce_price_thousand_sep '.' >/dev/null
 wp option update woocommerce_coming_soon no >/dev/null
 wp option update woocommerce_onboarding_profile '{"skipped":true}' --format=json >/dev/null
 wp option update woocommerce_cod_settings '{"enabled":"yes","title":"Pagamento na entrega","description":"Pague na entrega.","instructions":"","enable_for_methods":[],"enable_for_virtual":"yes"}' --format=json >/dev/null
+wp option update woocommerce_checkout_privacy_policy_text 'Seus dados são usados apenas para processar este pedido.' >/dev/null
 # Classic shortcode checkout, so the CPF field from the mu-plugin is shown.
 wp post update "$(wp option get woocommerce_checkout_page_id)" --post_content='[woocommerce_checkout]' >/dev/null
 wp post update "$(wp option get woocommerce_cart_page_id)" --post_content='[woocommerce_cart]' >/dev/null
@@ -71,11 +79,41 @@ wp option update show_on_front page >/dev/null
 wp option update page_on_front "$(wp option get woocommerce_shop_page_id)" >/dev/null
 
 echo "==> Products"
-if [ "$(wc product list --format=count)" = "0" ]; then
-  for p in "Camiseta Arktron|79.90" "Caneca Térmica|49.90" "Boné Bordado|59.90" "Mochila Executiva|249.00" "Garrafa Inox|89.50"; do
-    wc product create --name="${p%%|*}" --regular_price="${p##*|}" --status=publish >/dev/null
+category() { # slug, name
+  wp term list product_cat --slug="$1" --field=term_id | grep -q . || wp term create product_cat "$2" --slug="$1" >/dev/null
+}
+category vestuario "Vestuário"
+category acessorios "Acessórios"
+category copos-e-garrafas "Copos e garrafas"
+
+# Creates what is missing, so it also completes a store provisioned by an older version of this script.
+product() { # slug (also the image name), category, price, name, description
+  id="$(wp post list --post_type=product --name="$1" --field=ID)"
+  if [ -z "$id" ]; then
+    id="$(wc product create --name="$4" --slug="$1" --regular_price="$3" --status=publish --porcelain)"
+  fi
+  if ! wp post meta get "$id" _thumbnail_id >/dev/null 2>&1; then
+    wc product update "$id" --short_description="$5" >/dev/null
+    wp post term set "$id" product_cat "$2" --by=slug >/dev/null
+    wp media import "/arktron-images/$1.png" --post_id="$id" --title="$4" --alt="$4" --featured_image >/dev/null
+  fi
+}
+product camiseta-arktron vestuario 79.90 "Camiseta Arktron" "Camiseta de algodão com a marca no peito."
+product caneca-termica copos-e-garrafas 49.90 "Caneca Térmica" "Caneca com tampa, para manter o café quente."
+product bone-bordado vestuario 59.90 "Boné Bordado" "Boné de aba curva com bordado frontal."
+product mochila-executiva acessorios 249.00 "Mochila Executiva" "Mochila com compartimento para notebook e bolso frontal."
+product garrafa-inox copos-e-garrafas 89.50 "Garrafa Inox" "Garrafa de aço inox com tampa de rosca."
+product caderno-pautado acessorios 39.90 "Caderno Pautado" "Caderno de capa dura com elástico e marcador de página."
+
+if ! wp menu list --fields=slug --format=csv | grep -qx loja; then
+  wp menu create Loja >/dev/null
+  wp menu item add-post loja "$(wp option get woocommerce_shop_page_id)" --title="Início" >/dev/null
+  for slug in vestuario acessorios copos-e-garrafas; do
+    wp menu item add-term loja product_cat "$(wp term list product_cat --slug="$slug" --field=term_id)" >/dev/null
   done
+  wp menu item add-post loja "$(wp option get woocommerce_myaccount_page_id)" >/dev/null
 fi
+wp menu location assign loja primary >/dev/null
 
 echo "==> Webhooks"
 for topic in order.created order.updated; do

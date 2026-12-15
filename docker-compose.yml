@@ -117,6 +117,7 @@ services:
     volumes:
       - wordpress:/var/www/html
       - ./infra/woocommerce/mu-plugins:/var/www/html/wp-content/mu-plugins:ro
+      - ./infra/woocommerce/images:/arktron-images:ro
       - ./infra/woocommerce/setup.sh:/usr/local/bin/arktron-setup:ro
     depends_on:
       - wordpress
