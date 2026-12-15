@@ -47,8 +47,8 @@ function arktron_home_hero(): void
                 <svg class="ak-mosaic__stamp" viewBox="0 0 120 120">
                     <circle cx="60" cy="60" r="60" fill="#E3A024"/>
                     <path id="ak-stamp" d="M60 60m-43 0a43 43 0 1 1 86 0a43 43 0 1 1-86 0" fill="none"/>
-                    <text fill="#1D3A27" font-size="12.5" font-weight="700"><textPath href="#ak-stamp" textLength="264">PAGUE NA ENTREGA • PAGUE NA ENTREGA •</textPath></text>
-                    <path d="M45 76 60 45l15 31M52.5 66h15" fill="none" stroke="#1D3A27" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/>
+                    <text fill="#0E3A47" font-size="12.5" font-weight="700"><textPath href="#ak-stamp" textLength="264">PAGUE NA ENTREGA • PAGUE NA ENTREGA •</textPath></text>
+                    <path d="M45 76 60 45l15 31M52.5 66h15" fill="none" stroke="#0E3A47" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/>
                 </svg>
             </div>
         </div>
