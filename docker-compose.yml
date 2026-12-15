@@ -99,6 +99,7 @@ services:
     volumes: &wp-volumes
       - wordpress:/var/www/html
       - ./infra/woocommerce/mu-plugins:/var/www/html/wp-content/mu-plugins:ro
+      - ./infra/woocommerce/theme:/var/www/html/wp-content/themes/arktron-store:ro
     depends_on:
       wp-db:
         condition: service_healthy
@@ -117,6 +118,7 @@ services:
     volumes:
       - wordpress:/var/www/html
       - ./infra/woocommerce/mu-plugins:/var/www/html/wp-content/mu-plugins:ro
+      - ./infra/woocommerce/theme:/var/www/html/wp-content/themes/arktron-store:ro
       - ./infra/woocommerce/images:/arktron-images:ro
       - ./infra/woocommerce/setup.sh:/usr/local/bin/arktron-setup:ro
     depends_on:
