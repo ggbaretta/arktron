@@ -2,12 +2,17 @@
 
 use App\Application\Purchase\PurchaseData;
 use App\Application\Purchase\PurchaseSource;
+use Illuminate\Foundation\Testing\DatabaseTruncation;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
 pest()->extend(TestCase::class)
     ->use(RefreshDatabase::class)
     ->in('Feature');
+
+pest()->extend(TestCase::class)
+    ->use(DatabaseTruncation::class)
+    ->in('Concurrency');
 
 /**
  * Canonical purchase payload (same as the example in the design spec), with shallow overrides.

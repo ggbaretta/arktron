@@ -11,7 +11,7 @@ e um **dashboard React** consome esses dados.
 | Mensageria | **RabbitMQ 4** (fila de processamento de compras) |
 | Frontend | **React 19** + TypeScript, Vite, TanStack Query, Recharts, Tailwind |
 | E-commerce | **WooCommerce** (WordPress + MariaDB), provisionado automaticamente |
-| Qualidade | Pest (103 testes), Larastan nível 8, Pint, Vitest, Oxlint, GitHub Actions |
+| Qualidade | Pest (105 testes), Larastan nível 8, Pint, Vitest, Oxlint, GitHub Actions |
 
 ```
                  POST /api/v1/purchases (X-Api-Key)
@@ -51,14 +51,14 @@ Outros comandos: `make test`, `make lint`, `make logs`, `make shell`, `make down
 ### Testes automatizados
 
 ```bash
-make test                          # backend: 103 testes (unitários + integração em PostgreSQL real)
+make test                          # backend: 105 testes (unitários + integração em PostgreSQL real)
 make lint                          # Pint (estilo) + Larastan nível 8
 cd frontend && npm ci && npm test  # frontend: Vitest + Testing Library
 ```
 
 Os testes do backend rodam no banco `arktron_test`, com a fila em modo `sync`, e cobrem:
 - os value objects (CPF, Money);
-- a idempotência, inclusive de uma duplicata processada depois da primeira compra;
+- a idempotência, inclusive com entregas simultâneas em processos separados ([tests/Concurrency](backend/tests/Concurrency));
 - a validação de cada campo;
 - cada filtro da busca;
 - os relatórios, com números conferidos à mão e banco vazio;
