@@ -166,14 +166,15 @@ backend/app/
 ### Por que Laravel, e não Symfony
 
 O enunciado aceita os dois. Escolhi a stack em que tenho mais profundidade, para entregar com qualidade de
-produção no prazo e poder defender cada decisão. A arquitetura não depende do framework:
+produção no prazo e poder defender cada decisão. Na gravação, as regras não dependem do framework:
 - o domínio não importa nada do Laravel;
-- os casos de uso dependem de interfaces;
+- o caso de uso de registrar compra depende de interfaces;
 - a fila é um command bus (o equivalente ao Symfony Messenger);
 - a validação, a persistência e o HTTP são adaptadores.
 
-Portar para Symfony seria trocar os adaptadores (Doctrine, Messenger, Controllers e Validator) sem mexer
-nas regras.
+Portar para Symfony manteria o domínio e a lógica do registro de compras (que só usa do Laravel a conexão que
+abre a transação), trocando os adaptadores (Doctrine, Messenger, Controllers e Validator). A busca e os relatórios teriam de ser reescritos: são só leitura, sem regra de negócio,
+e por isso consultam o banco direto com o Eloquent e o query builder.
 
 ### Segurança
 
